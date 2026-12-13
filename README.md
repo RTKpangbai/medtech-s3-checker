@@ -17,6 +17,10 @@ cloud security engineer reviews bucket settings by hand today.
 metadata only. No object contents, patient data or real identifiers. Reports
 and emails use aliases, never bucket names.
 
+## Demo video
+
+[docs/MedTech_S3_Checker_Demo.mp4](docs/MedTech_S3_Checker_Demo.mp4): about 6 minutes, local simulated run: first run (versioning FAIL) → fix → rerun (PASS) → access-denied test (UNKNOWN, 5/6 coverage) → 20 tests passing. Annotated screenshots are in [docs/screenshots/](docs/screenshots/).
+
 ## The three checks
 
 | Check name | API call (IAM action) | PASS when | A failing input | What a result does NOT prove |
@@ -56,6 +60,9 @@ medtech-s3-checker/
 ├── sandbox/targets.yaml        # OPTIONAL: two synthetic buckets for a real AWS run
 └── docs/
     ├── PRESENTER_GUIDE.md      # slides, notes, timing, value/cost math, Q&A, rubric map
+    ├── MedTech_S3_Checker_Capstone.pptx  # 11-slide presentation
+    ├── MedTech_S3_Checker_Demo.mp4       # recorded demo
+    ├── screenshots/            # annotated demo screenshots
     └── sample_output/          # captured output of every demo run (backup walkthrough)
 ```
 
