@@ -1,0 +1,94 @@
+{
+  "report_version": "1.0",
+  "tool": "MedTech AI Data Storage Security Checker",
+  "mode": "local-simulated",
+  "run_id": "local-20261208T124650143738Z",
+  "generated_at": "2026-12-08T12:46:50Z",
+  "scope": {
+    "region": "us-east-1",
+    "bucket_aliases": [
+      "training-inputs",
+      "eval-artifacts"
+    ],
+    "checks": [
+      "block_public_access",
+      "default_encryption_kms",
+      "versioning_enabled"
+    ]
+  },
+  "summary": {
+    "overall": "ALL_PASS",
+    "counts": {
+      "PASS": 6,
+      "FAIL": 0,
+      "UNKNOWN": 0
+    },
+    "coverage": {
+      "evaluated": 6,
+      "planned": 6,
+      "percent": 100.0
+    },
+    "check_duration_ms": 0.1
+  },
+  "findings": [
+    {
+      "bucket_alias": "training-inputs",
+      "check": "block_public_access",
+      "status": "PASS",
+      "observed": "All four true",
+      "expected": "All four bucket-level settings true",
+      "api_call": "s3:GetPublicAccessBlock",
+      "next_action": "None"
+    },
+    {
+      "bucket_alias": "training-inputs",
+      "check": "default_encryption_kms",
+      "status": "PASS",
+      "observed": "aws:kms",
+      "expected": "Default SSE algorithm aws:kms or aws:kms:dsse",
+      "api_call": "s3:GetBucketEncryption",
+      "next_action": "None"
+    },
+    {
+      "bucket_alias": "training-inputs",
+      "check": "versioning_enabled",
+      "status": "PASS",
+      "observed": "Enabled",
+      "expected": "Status = Enabled",
+      "api_call": "s3:GetBucketVersioning",
+      "next_action": "None"
+    },
+    {
+      "bucket_alias": "eval-artifacts",
+      "check": "block_public_access",
+      "status": "PASS",
+      "observed": "All four true",
+      "expected": "All four bucket-level settings true",
+      "api_call": "s3:GetPublicAccessBlock",
+      "next_action": "None"
+    },
+    {
+      "bucket_alias": "eval-artifacts",
+      "check": "default_encryption_kms",
+      "status": "PASS",
+      "observed": "aws:kms",
+      "expected": "Default SSE algorithm aws:kms or aws:kms:dsse",
+      "api_call": "s3:GetBucketEncryption",
+      "next_action": "None"
+    },
+    {
+      "bucket_alias": "eval-artifacts",
+      "check": "versioning_enabled",
+      "status": "PASS",
+      "observed": "Enabled",
+      "expected": "Status = Enabled",
+      "api_call": "s3:GetBucketVersioning",
+      "next_action": "None"
+    }
+  ],
+  "check_limits": {
+    "block_public_access": "Bucket-level settings only. Account-level Block Public Access, the bucket policy, ACLs and access points also decide effective exposure, so FAIL means 'review', not 'publicly exposed'.",
+    "default_encryption_kms": "Current default for NEW uploads only. Does not prove how existing objects were encrypted, which KMS key policy applies, or that uploads cannot request a different algorithm.",
+    "versioning_enabled": "Current state only. Objects written while versioning was suspended have a null version ID; lifecycle rules can still expire old versions; MFA Delete is not checked."
+  }
+}

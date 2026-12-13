@@ -1,0 +1,62 @@
+{
+  "_note": "SIMULATED AWS RESPONSES. Synthetic fixture for the local demo: no real account, bucket, key or patient data.",
+  "region": "us-east-1",
+  "targets": {
+    "training-inputs": "medtech-ai-training-inputs-demo",
+    "eval-artifacts": "medtech-ai-eval-artifacts-demo"
+  },
+  "responses": {
+    "medtech-ai-training-inputs-demo": {
+      "GetPublicAccessBlock": {
+        "PublicAccessBlockConfiguration": {
+          "BlockPublicAcls": true,
+          "IgnorePublicAcls": true,
+          "BlockPublicPolicy": true,
+          "RestrictPublicBuckets": true
+        }
+      },
+      "GetBucketEncryption": {
+        "ServerSideEncryptionConfiguration": {
+          "Rules": [
+            {
+              "ApplyServerSideEncryptionByDefault": {
+                "SSEAlgorithm": "aws:kms",
+                "KMSMasterKeyID": "alias/medtech-ai-demo-key"
+              },
+              "BucketKeyEnabled": true
+            }
+          ]
+        }
+      },
+      "GetBucketVersioning": {
+        "Status": "Enabled"
+      }
+    },
+    "medtech-ai-eval-artifacts-demo": {
+      "GetPublicAccessBlock": {
+        "PublicAccessBlockConfiguration": {
+          "BlockPublicAcls": true,
+          "IgnorePublicAcls": true,
+          "BlockPublicPolicy": true,
+          "RestrictPublicBuckets": true
+        }
+      },
+      "GetBucketEncryption": {
+        "ServerSideEncryptionConfiguration": {
+          "Rules": [
+            {
+              "ApplyServerSideEncryptionByDefault": {
+                "SSEAlgorithm": "aws:kms",
+                "KMSMasterKeyID": "alias/medtech-ai-demo-key"
+              },
+              "BucketKeyEnabled": true
+            }
+          ]
+        }
+      },
+      "GetBucketVersioning": {
+        "Status": "Suspended"
+      }
+    }
+  }
+}

@@ -1,0 +1,34 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  OPTIONAL sandbox only. Two empty synthetic target buckets that reproduce the
+  demo: training-inputs passes all checks; eval-artifacts has versioning
+  Suspended. Put no real or patient data in them.
+
+Resources:
+  TrainingInputs:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Delete
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: "aws:kms" }   # AWS managed key aws/s3
+            BucketKeyEnabled: true
+      PublicAccessBlockConfiguration:
+        { BlockPublicAcls: true, IgnorePublicAcls: true, BlockPublicPolicy: true, RestrictPublicBuckets: true }
+      VersioningConfiguration: { Status: Enabled }
+
+  EvalArtifacts:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Delete
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: "aws:kms" }
+            BucketKeyEnabled: true
+      PublicAccessBlockConfiguration:
+        { BlockPublicAcls: true, IgnorePublicAcls: true, BlockPublicPolicy: true, RestrictPublicBuckets: true }
+      VersioningConfiguration: { Status: Suspended }
+
+Outputs:
+  TrainingInputsBucket: { Value: !Ref TrainingInputs }
+  EvalArtifactsBucket: { Value: !Ref EvalArtifacts }

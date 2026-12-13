@@ -1,0 +1,35 @@
+------------------------------------------------------------------------------
+MedTech AI Data Storage Security Checker  |  LOCAL SIMULATION (no AWS calls)
+fixture: buckets.json   region (simulated): us-east-1   run: local-20261208T124650067819Z
+------------------------------------------------------------------------------
+[1] INPUT  (SIMULATED GetPublicAccessBlock / GetBucketEncryption / GetBucketVersioning)
+    bucket alias     public access block    default SSE          versioning
+    training-inputs  4/4 true               aws:kms              Enabled
+    eval-artifacts   4/4 true               aws:kms              Suspended
+
+[2] EVALUATION
+    bucket alias     check                    status   observed
+    training-inputs  block_public_access      PASS     All four true
+    training-inputs  default_encryption_kms   PASS     aws:kms
+    training-inputs  versioning_enabled       PASS     Enabled
+    eval-artifacts   block_public_access      PASS     All four true
+    eval-artifacts   default_encryption_kms   PASS     aws:kms
+    eval-artifacts   versioning_enabled       FAIL     Suspended
+    => ATTENTION_REQUIRED  PASS 5 | FAIL 1 | UNKNOWN 0 | coverage 6/6 (100.0%)
+
+[3] REPORT saved: demo/output/reports/run-20261208T124650067819Z.json
+    API calls made: 6 (all Get*, read-only)   check time: 0.1 ms (local)
+
+[4] NOTIFICATION PREVIEW  (SIMULATED SNS email, not sent)
+    Subject: [MedTech S3 Checker] 1 FAIL, 0 UNKNOWN - coverage 6/6
+    | Run local-20261208T124650067819Z at 2026-12-08T12:46:50Z (us-east-1)
+    | Result: ATTENTION_REQUIRED   PASS 5 | FAIL 1 | UNKNOWN 0
+    | Coverage: 6 of 6 planned checks evaluated (100.0%)
+    | 
+    | Needs review:
+    | - [FAIL] eval-artifacts / versioning_enabled
+    |     observed: Suspended | expected: Status = Enabled
+    |     next: Ask the bucket owner why versioning is off; re-enable it. Objects written while it was off have no prior versions to recover.
+    | 
+    | Full report: file://run-20261208T124650067819Z.json
+------------------------------------------------------------------------------

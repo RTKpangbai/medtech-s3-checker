@@ -1,0 +1,144 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  MedTech AI Data Storage Security Checker - daily read-only check of
+  S3 Block Public Access, SSE-KMS default encryption and versioning on an
+  explicit list of project buckets (one account, one region).
+
+Parameters:
+  AlertEmail:
+    Type: String
+    Description: Address that receives findings. Must click the SNS confirmation link.
+  TrainingInputsBucket:
+    Type: String
+    Description: Bucket name behind alias "training-inputs"
+  EvalArtifactsBucket:
+    Type: String
+    Description: Bucket name behind alias "eval-artifacts"
+  ScheduleExpression:
+    Type: String
+    Default: cron(0 12 * * ? *)   # 12:00 UTC daily
+  ReportRetentionDays:
+    Type: Number
+    Default: 90
+
+Resources:
+  # ---------- results storage: private, versioned, TLS-only, auto-expiring ----------
+  ResultsBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Delete
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        IgnorePublicAcls: true
+        BlockPublicPolicy: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules: [{ ObjectOwnership: BucketOwnerEnforced }]   # ACLs disabled
+      VersioningConfiguration: { Status: Enabled }
+      LifecycleConfiguration:
+        Rules:
+          - Id: expire-reports
+            Status: Enabled
+            ExpirationInDays: !Ref ReportRetentionDays
+            NoncurrentVersionExpiration: { NoncurrentDays: 30 }
+
+  ResultsBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref ResultsBucket
+      PolicyDocument:
+        Statement:
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: "*"
+            Action: "s3:*"
+            Resource: [!GetAtt ResultsBucket.Arn, !Sub "${ResultsBucket.Arn}/*"]
+            Condition: { Bool: { "aws:SecureTransport": "false" } }
+
+  # ---------- notification ----------
+  AlertTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: medtech-s3-checker-alerts
+      Subscription:
+        - Protocol: email
+          Endpoint: !Ref AlertEmail   # stays "PendingConfirmation" until the link is clicked
+
+  # ---------- the checker ----------
+  CheckerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: checker.handler.lambda_handler
+      Runtime: python3.12
+      Architectures: [arm64]
+      MemorySize: 128
+      Timeout: 60
+      Environment:
+        Variables:
+          TARGET_BUCKETS: !Sub '{"training-inputs": "${TrainingInputsBucket}", "eval-artifacts": "${EvalArtifactsBucket}"}'
+          RESULTS_BUCKET: !Ref ResultsBucket
+          TOPIC_ARN: !Ref AlertTopic
+          EXPECTED_BUCKET_OWNER: !Ref AWS::AccountId
+      EventInvokeConfig:
+        MaximumRetryAttempts: 1          # one retry on error; limits duplicate emails
+        MaximumEventAgeInSeconds: 3600
+      Policies:
+        - Version: "2012-10-17"
+          Statement:
+            - Sid: ReadOnlyConfigOnListedBucketsOnly
+              Effect: Allow
+              Action:
+                - s3:GetBucketPublicAccessBlock
+                - s3:GetEncryptionConfiguration
+                - s3:GetBucketVersioning
+              Resource:
+                - !Sub arn:${AWS::Partition}:s3:::${TrainingInputsBucket}
+                - !Sub arn:${AWS::Partition}:s3:::${EvalArtifactsBucket}
+            - Sid: WriteReportsOnly
+              Effect: Allow
+              Action: s3:PutObject
+              Resource: !Sub "${ResultsBucket.Arn}/reports/*"
+            - Sid: PublishAlerts
+              Effect: Allow
+              Action: sns:Publish
+              Resource: !Ref AlertTopic
+      Events:
+        DailyScan:
+          Type: Schedule              # EventBridge scheduled rule
+          Properties:
+            Schedule: !Ref ScheduleExpression
+            Description: Daily MedTech S3 configuration check
+            Enabled: true
+
+  CheckerLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${CheckerFunction}
+      RetentionInDays: 30
+
+  # Fires if the checker itself errors (report not saved, email not sent, crash)
+  CheckerErrorAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: MedTech S3 checker invocation failed
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions: [{ Name: FunctionName, Value: !Ref CheckerFunction }]
+      Statistic: Sum
+      Period: 3600
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertTopic]
+
+Outputs:
+  FunctionName: { Value: !Ref CheckerFunction }
+  ResultsBucketName: { Value: !Ref ResultsBucket }
+  AlertTopicArn: { Value: !Ref AlertTopic }
+  LogGroup: { Value: !Ref CheckerLogGroup }

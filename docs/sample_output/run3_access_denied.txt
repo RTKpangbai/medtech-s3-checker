@@ -1,0 +1,37 @@
+------------------------------------------------------------------------------
+MedTech AI Data Storage Security Checker  |  LOCAL SIMULATION (no AWS calls)
+fixture: access_denied.json   region (simulated): us-east-1   run: local-20261208T124650189847Z
+------------------------------------------------------------------------------
+[1] INPUT  (SIMULATED GetPublicAccessBlock / GetBucketEncryption / GetBucketVersioning)
+    bucket alias     public access block    default SSE          versioning
+    training-inputs  4/4 true               ERROR AccessDenied   Enabled
+    eval-artifacts   4/4 true               aws:kms              Enabled
+
+[2] EVALUATION
+    bucket alias     check                    status   observed
+    training-inputs  block_public_access      PASS     All four true
+    training-inputs  default_encryption_kms   UNKNOWN  API error: AccessDenied
+    training-inputs  versioning_enabled       PASS     Enabled
+    eval-artifacts   block_public_access      PASS     All four true
+    eval-artifacts   default_encryption_kms   PASS     aws:kms
+    eval-artifacts   versioning_enabled       PASS     Enabled
+    => ATTENTION_REQUIRED  PASS 5 | FAIL 0 | UNKNOWN 1 | coverage 5/6 (83.3%)
+
+[3] REPORT saved: demo/output-denied/reports/run-20261208T124650189847Z.json
+    API calls made: 6 (all Get*, read-only)   check time: 0.1 ms (local)
+
+[4] NOTIFICATION PREVIEW  (SIMULATED SNS email, not sent)
+    Subject: [MedTech S3 Checker] 0 FAIL, 1 UNKNOWN - coverage 5/6
+    | Run local-20261208T124650189847Z at 2026-12-08T12:46:50Z (us-east-1)
+    | Result: ATTENTION_REQUIRED   PASS 5 | FAIL 0 | UNKNOWN 1
+    | Coverage: 5 of 6 planned checks evaluated (83.3%)
+    | 
+    | Needs review:
+    | - [UNKNOWN] training-inputs / default_encryption_kms
+    |     observed: API error: AccessDenied | expected: Default SSE algorithm aws:kms or aws:kms:dsse
+    |     next: Not inspected. Confirm the checker role has s3:GetEncryptionConfiguration on this bucket and that no bucket policy or SCP denies it, then rerun.
+    | 
+    | UNKNOWN means the setting was NOT inspected. Do not treat it as a pass.
+    | 
+    | Full report: file://run-20261208T124650189847Z.json
+------------------------------------------------------------------------------

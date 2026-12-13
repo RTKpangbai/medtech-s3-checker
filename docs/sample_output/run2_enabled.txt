@@ -1,0 +1,28 @@
+------------------------------------------------------------------------------
+MedTech AI Data Storage Security Checker  |  LOCAL SIMULATION (no AWS calls)
+fixture: buckets.json   region (simulated): us-east-1   run: local-20261208T124650143738Z
+------------------------------------------------------------------------------
+[1] INPUT  (SIMULATED GetPublicAccessBlock / GetBucketEncryption / GetBucketVersioning)
+    bucket alias     public access block    default SSE          versioning
+    training-inputs  4/4 true               aws:kms              Enabled
+    eval-artifacts   4/4 true               aws:kms              Enabled
+
+[2] EVALUATION
+    bucket alias     check                    status   observed
+    training-inputs  block_public_access      PASS     All four true
+    training-inputs  default_encryption_kms   PASS     aws:kms
+    training-inputs  versioning_enabled       PASS     Enabled
+    eval-artifacts   block_public_access      PASS     All four true
+    eval-artifacts   default_encryption_kms   PASS     aws:kms
+    eval-artifacts   versioning_enabled       PASS     Enabled
+    => ALL_PASS  PASS 6 | FAIL 0 | UNKNOWN 0 | coverage 6/6 (100.0%)
+
+[3] REPORT saved: demo/output/reports/run-20261208T124650143738Z.json
+    API calls made: 6 (all Get*, read-only)   check time: 0.1 ms (local)
+
+[4] NOTIFICATION PREVIEW  (SIMULATED SNS email, not sent)
+    No email: all checks PASS and coverage is complete.
+
+[5] CHANGES SINCE PREVIOUS RUN (local-20261208T124650067819Z)
+    eval-artifacts / versioning_enabled: FAIL (Suspended) -> PASS (Enabled)
+------------------------------------------------------------------------------

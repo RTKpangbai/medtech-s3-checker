@@ -1,0 +1,2 @@
+pytest>=8
+# Only for the optional sandbox deploy: AWS CLI v2 and AWS SAM CLI (installed separately)
